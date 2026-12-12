@@ -14,7 +14,7 @@ PICK = {
  "776024": ("eww", 1.9, 0), "818915": ("eww", 2.6, 0), "801069": ("eww", 0.8, 0), "801101": ("eww", 0.7, 0), "338960": ("eww", 0.5, 0),
  "377738": ("eww", 3.5, 0), "344036": ("eww", 2.4, 0), "740303": ("eww", 1.7, 0), "554191": ("sniff", 3.2, 0), "763469": ("sniff", 5.1, 0),
  "207779": ("gasp", 1.5, 0), "232263": ("gasp", 1.6, 0), "437667": ("gasp", 0.9, 0), "353924": ("gasp", 1.2, 0), "333412": ("gasp", 2.8, 0),
- "832691": ("amb", 75, 40),
+ "653920": ("amb_crowd", 26, 1), "572465": ("amb_water", 16, 4),
 }
 os.makedirs("raw", exist_ok=True)
 OUT = "../public/sfx"
@@ -43,12 +43,12 @@ for i, (cat, dur, ss) in PICK.items():
     if not os.path.exists(fn): urllib.request.urlretrieve(m["mp3"], fn)
     x = decode(fn, ss, dur)
     credits.append(m)
-    if cat == "amb":
-        # seamless loop: crossfade the last 3 s into the start
-        n = 3 * SR; a, b = x[:len(x) - n], x[len(x) - n:]
+    if cat.startswith("amb_"):
+        # seamless loop: crossfade the last 2 s into the start
+        n = 2 * SR; a, b = x[:len(x) - n], x[len(x) - n:]
         ramp = np.linspace(0, 1, n); a[:n] = a[:n] * ramp + b * (1 - ramp)
         a = a / np.abs(a).max() * 0.8
-        enc(a, "amb_piazza", "6"); out["amb"] = [{"f": "amb_piazza", "d": round(len(a) / SR, 1)}]
+        enc(a, cat, "5"); out.setdefault("amb", []).append({"f": cat, "d": round(len(a) / SR, 1)})
         continue
     segs = [x]
     if cat == "ooh_multi":  # "Oh x7": split on silences

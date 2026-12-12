@@ -15,23 +15,25 @@ npm install
 npm run dev
 ```
 
-Open http://127.0.0.1:5178, click **Choose your wind warrior**, pick a hero and play.
+Open http://127.0.0.1:5178, click **Pick your hero**, pick a hero and play.
 
 `npm run build` makes a static site in `dist/` that any web server can host.
 
 ## Scoring
 
-Farts and burps fired within 2.5 seconds of each other form one **combo**. The scores add up and
-get multiplied: x1.5 for two, x2 for three, and so on. Mixing farts and burps adds 20 %.
-Burps always score a bit less than farts. Only your best combo counts.
-Combo names: Chain Farter, Belching Boomer (Burping Brat for Luca), Two-Way Tornado, BUTT PIG.
+Your first snack, drink and audience are near the fountain. Green pickups lower shart risk.
+Blue pickups refill burp gas. Hold a blast to charge it and watch the target count as you aim.
+
+Fire again within 2.5 seconds to keep a **combo** going. Each extra blast adds 0.35 to the
+multiplier, up to 3.1× at seven blasts. Mix farts and burps for another 15%.
+A combo worth 10,000 points triggers a toxic event. Only your best combo counts.
+You can watch it again in slow motion and orbit the camera during the replay.
 
 ## Play on a phone
 
-The game is published on GitHub Pages: https://steve-sitax.github.io/Fartissima/
-The first tap puts the game full screen and sideways (Android). On iPhone, or to start it like an app,
-use "Add to Home screen": it then always opens full screen and sideways. Left thumb: walk (push to the edge to run). Right thumb: hold FART or BURP,
-slide while holding to aim. Drag on the right half of the screen to look around.
+Turn the phone sideways. On iPhone, use **Share → Add to Home Screen** in Safari and open the
+game from its icon for more screen space. Walk with your left thumb and push to the edge to run.
+Hold FART or BURP with your right thumb and slide to aim. Drag on the right half of the screen to look around.
 
 ## Controls
 
@@ -51,7 +53,8 @@ slide while holding to aim. Drag on the right half of the screen to look around.
   Each hero plays them at his own pitch: Luca squeaks, Nonno rumbles.
   The food decides the kind (brassy, wet, squeaky, sneaky), the hold time decides the size.
 - **Burps** are real recordings by one person (MisterDerp), at the hero's pitch.
-- **Crowd voices** ("ooh", "wow", "eww", gasps) and the **piazza chatter** are real recordings.
+- **Crowd voices**, **chatter** and **fountain water** are real recordings. The chatter follows nearby
+  groups and the water gets louder near the fountain. The Piazza switch controls both loops.
 - **Music** is made live in the browser (plucked guitar, pad, mandolin tremolo). No file, no licence.
 - **Artificial farts** (`src/synth.js`) are an option in the Sound lab. They copy what the recordings
   show: a row of sharp "slaps", a swell, a slowing tail, bubbles and gaps for wet ones.
@@ -65,7 +68,10 @@ All recordings come from Freesound with the CC0 licence. See [CREDITS.md](CREDIT
 | `scrape_freesound.py` | List CC0 sounds for a search |
 | `pick.py`, `process.py`, `manifest.py` | First fart/burp library: download, cut, sort |
 | `gino_farts.py`, `gino_burps.py` | The heroes' fart and burp voice |
-| `voices.py` | Crowd voices and piazza chatter |
+| `voices.py` | Crowd reactions, chatter and fountain loops |
+| `fontana.py` | Rebuild the crowned pigeon fountain with `blender -b -t 4 --python tools/fontana.py` |
+| `stickers.svg` | Food and control artwork. Export at 3× in VectorCraft to `public/stickers.png` |
+| `check_piazza.py` | Run desktop and touch checks with Python Playwright and Chrome or Chromium while the dev server is running. Screenshots go in `tools/shots/` |
 | `analyze.py`, `wave.py` | Measure clips, draw waveforms and spectrograms |
 | `synth_test.mjs` | Render artificial farts to WAV for comparison |
 

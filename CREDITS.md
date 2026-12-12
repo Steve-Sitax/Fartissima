@@ -142,7 +142,8 @@ No attribution is required. We list the creators anyway, because they earned it.
 | [818168](https://freesound.org/s/818168/) | Sadiquecat MKE600 - Impressed - Wohoah | Sadiquecat |
 | [818915](https://freesound.org/s/818915/) | Surfer dude - eww thats gross | Sadiquecat |
 | [825430](https://freesound.org/s/825430/) | Wow ! | paulmegens |
-| [832691](https://freesound.org/s/832691/) | Italian Square at Sunday Lunch Time, Piazza del Duomo, Padua, Sunday | bassimat |
+| [653920](https://freesound.org/people/IENBA/sounds/653920/) | Small Crowd Walla | IENBA |
+| [572465](https://freesound.org/people/frnk_cnt/sounds/572465/) | Outdoor fountain | frnk_cnt |
 | [848609](https://freesound.org/s/848609/) | short wow | riippumattog |
 | [848610](https://freesound.org/s/848610/) | longer wow | riippumattog |
 | [870651](https://freesound.org/s/870651/) | Group Ooh 2 | CHallSmith |

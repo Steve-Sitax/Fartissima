@@ -18,26 +18,39 @@ export function spawnFood(awayFrom) {
   return { x: p.x, z: p.z, i: randomFoodIndex() };
 }
 
-function emojiTexture(emoji) {
-  const s = 128, cv = document.createElement('canvas');
-  cv.width = cv.height = s;
-  const g = cv.getContext('2d');
-  // a white sticker behind the emoji, so it pops on the cobbles
-  g.fillStyle = 'rgba(255,255,255,0.9)';
-  g.strokeStyle = '#2b1d0e'; g.lineWidth = 6;
-  g.beginPath(); g.arc(s / 2, s / 2, s / 2 - 6, 0, Math.PI * 2); g.fill(); g.stroke();
-  g.font = '82px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
-  g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(emoji, s / 2, s / 2 + 6);
-  const t = new THREE.CanvasTexture(cv);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
+// Row-major coordinates in the VectorCraft export, shared by the lab and 3D pickups.
+const stickers = ['beans','chili','broc','egg','cheese','garlic','onion','pizza','kebab','burrito',
+  'hotdog','peach','gelato','salad','banana','cola','beer','prosecco','milk','espresso'];
+
+export function foodIcon(food) {
+  const i=stickers.indexOf(food.id);
+  return `<i class="icon" style="background-position:${i%5*25}% ${Math.floor(i/5)*25}%" aria-hidden="true"></i>`;
+}
+
+function stickerTexture(food, sheet) {
+  const cv=document.createElement('canvas');
+  cv.width=cv.height=192;
+  const g=cv.getContext('2d'), i=stickers.indexOf(food.id);
+  g.fillStyle=food.drink ? '#c1f3ff' : food.shart<0 ? '#dbff9a' : '#fff3ce';
+  g.strokeStyle='#382036'; g.lineWidth=7;
+  g.beginPath(); g.arc(96,96,89,0,Math.PI*2); g.fill(); g.stroke();
+  g.drawImage(sheet,i%5*192,Math.floor(i/5)*192,192,192,17,17,158,158);
+  const texture=new THREE.CanvasTexture(cv);
+  texture.colorSpace=THREE.SRGBColorSpace;
+  return texture;
 }
 
 export class FoodRenderer {
   constructor(scene) {
     this.scene = scene;
-    this.mats = FOODS.map((f) => new THREE.SpriteMaterial({ map: emojiTexture(f.emoji) }));
+    this.mats = FOODS.map(() => new THREE.SpriteMaterial({visible:false,alphaTest:.1}));
+    const sheet=new Image();
+    sheet.onload=()=>this.mats.forEach((mat,i)=>{
+      mat.map=stickerTexture(FOODS[i],sheet);
+      mat.visible=true;
+      mat.needsUpdate=true;
+    });
+    sheet.src='stickers.png';
     this.shadowGeo = new THREE.CircleGeometry(0.45, 16);
     this.shadowMat = new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.25, depthWrite: false });
     this.pool = [];

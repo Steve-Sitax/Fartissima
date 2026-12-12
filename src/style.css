@@ -148,9 +148,13 @@ canvas#game, #touch { touch-action: none; }
 .t-btn.on { transform: scale(1.12); background: #f1c22b; }
 #t-fart { right: 24px; bottom: 24px; }
 #t-burp { right: 142px; bottom: 60px; width: 84px; height: 84px; font-size: 32px; background: rgba(255, 214, 107, 0.92); }
-.t-small { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); font-size: 18px; padding: 4px 16px; }
+.t-small { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-size: 18px; padding: 4px 16px; }
 #rotate-hint { display: none; }
 body.touch #help { display: none; }
+@media (min-width:951px) and (min-height:561px) {
+  body.touch #live-score { top:49px; }
+  body.touch #combo-timer { top:calc(55px + clamp(25px,3.36vw,60px)); }
+}
 
 @media (max-width: 950px), (max-height: 560px) {
   .panel { padding: 6px 10px; border-width: 2px; box-shadow: 3px 3px 0 #2b1d0e; }
@@ -254,7 +258,7 @@ body.touch #help { display: none; }
 #flash.go { animation: flash 0.45s ease-out; }
 @keyframes flash { 0% { opacity: 0.9; } 100% { opacity: 0; } }
 
-#live-score { white-space: nowrap; }
+#live-score { white-space: nowrap; width:max-content; transform:translateX(-50%) scale(var(--fit,1)); }
 
 /* ---------- iPhone: "make it an app" tip, notch and home-bar safe areas ---------- */
 #ios-tip { margin-top: 12px; max-width: 520px; font-size: 16px; }
@@ -267,3 +271,80 @@ body.touch #t-fart { right: calc(24px + env(safe-area-inset-right)); bottom: cal
 body.touch #t-burp { right: calc(142px + env(safe-area-inset-right)); bottom: calc(60px + env(safe-area-inset-bottom)); }
 body.touch #stick-zone { padding-left: env(safe-area-inset-left); }
 body.touch .screen { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+
+/* Screen-printed stickers and menus */
+.icon { display:inline-block; width:1.28em; height:1.28em; vertical-align:middle; background:url('/stickers.png') 0 0/500% 500%; }
+.icon.fart { background-position:0 100%; }
+.icon.burp { background-position:25% 100%; }
+.icon.risk { background-position:50% 100%; }
+.icon.music { background-position:75% 100%; }
+.icon.sound { background-position:100% 100%; }
+.t-btn .icon { width:1.4em; height:1.4em; }
+#title { background:linear-gradient(115deg,#ffd478,#ffedb9); justify-content:center; }
+.poster { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; }
+#title .logo { font-size:clamp(54px,min(9.4vw,16vh),172px); letter-spacing:.015em; transform:rotate(-5deg); color:#ff6743; -webkit-text-stroke:.031em #372035; text-shadow:.01em .042em #fff7d4,.038em .081em #372035; }
+#title .logo span:nth-child(odd) { color:#ffca2d; }
+#title .sub { font-size:clamp(16px,min(2vw,4vh),32px); margin:1.6vh 0 2.4vh; color:#582039; transform:rotate(-4deg); }
+#title .buttons { display:grid; grid-template-columns:1fr 1fr; gap:1.6vh 1vw; width:min(80vw,460px); }
+#title .buttons button { border-color:#372035; color:#372035; border-radius:15px; font-size:clamp(17px,min(2vw,4.7vh),31px); padding:1.2vh .6vw; }
+#title #btn-start { grid-column:1/-1; background:#b9ed50; box-shadow:0 5px #372035,inset 0 -7px #8ac537; font-size:clamp(28px,min(3.55vw,8vh),56px); }
+#title #btn-start:hover { background:#ccff63; }
+#title .settings { margin-top:3.5vh; gap:.68vw; }
+#title .small { background:#fff6da; padding:.7vh .75vw; border-width:2px; font-size:clamp(12px,min(1.38vw,3.8vh),22px); letter-spacing:.04em; }
+#title .fine { margin:2.1vh 0 0; font-size:clamp(11px,min(1.22vw,3.3vh),19px); color:#532834; opacity:1; }
+#title a { color:inherit; }
+@media (min-aspect-ratio: 117/100) {
+  #title { background:transparent; align-items:flex-end; padding:0; }
+  .poster { width:52%; height:100%; padding:0 1vw 0 4vw; }
+  .poster::before { content:""; position:absolute; z-index:-1; inset:0 -12vw 0 1vw; border-left:5px solid #392135; box-shadow:-8px 0 #fff6cf; transform:skew(-7deg); background:repeating-conic-gradient(from 6deg at 45% 28%,#fff5b74d 0 10deg,transparent 10deg 20deg),linear-gradient(#ffbd53,#ffe7a7 64%,#ffd486); }
+  .poster { isolation:isolate; }
+  #title .buttons { width:min(37vw,510px); }
+}
+@media (max-aspect-ratio: 116/100) {
+  #title .logo { font-size:16vw; }
+  #title .settings { gap:8px; }
+}
+@media (max-height:430px) {
+  #title .buttons { margin-top:1vh; }
+  #title .small { font-size:clamp(10px,1.56vw,15px); }
+  #title .settings { gap:4px; }
+  #title .fine { font-size:11px; }
+  #hero-info p:first-child { display:none; }
+  #hero-info p { margin:0; }
+  #choose h2 { font-size:26px; }
+}
+#choose h2 { font-size:clamp(25px,5vh,54px); -webkit-text-stroke:.032em #392135; text-shadow:2px 3px #392135; }
+#hero-info { font-size:clamp(12px,1.93vh,17px); }
+#hero-info p { margin:2px 0; }
+#choose { background:linear-gradient(transparent 35%,#fff0c700 42%,#ffe8ac 68%); }
+.hero-card.sel { background:#cefa79; }
+#meters,#scores { background:#fff6dbfa; border-color:#392135; box-shadow:3px 4px #392135; }
+.meter .lbl { display:flex; align-items:center; gap:5px; }
+.bar i { transition:width .14s linear; }
+#live-score { top:12px; font-size:clamp(25px,3vw,54px); line-height:1.12; color:#ffdc54; }
+#combo-timer { top:calc(18px + clamp(25px,3.36vw,60px)); }
+#toasts { top:14%; }
+#help { font-size:clamp(12px,1.18vw,16px); }
+.bubble { font-size:clamp(14px,1.38vw,22px); line-height:1.16; padding:5px 10px; white-space:normal; text-align:center; max-width:min(24vw,300px); width:max-content; }
+.bubble::after { left:var(--tip,50%); }
+.bubble.chat { font-size:clamp(12px,1.12vw,18px); }
+.bubble.curse,.bubble.combo { font-size:clamp(17px,1.7vw,28px); }
+.bubble.pts { font-size:clamp(19px,2vw,32px); white-space:nowrap; padding:0; }
+@media (min-width:951px) and (min-height:561px) {
+  #meters { width:clamp(241px,23vw,324px); }
+  #scores { width:clamp(185px,17vw,243px); }
+  #timer { font-size:38px; }
+  .meter .lbl { width:112px; font-size:15px; }
+  .meter .bar { height:15px; }
+  #last-food { font-size:14px; }
+  #scores .rule { display:none; }
+}
+@media (max-width:950px), (max-height:560px) {
+  #scores .rule { display:none; }
+  #live-score { top:47px; font-size:clamp(17px,2.77vw,27px); -webkit-text-stroke:1px #321e2d; text-shadow:2px 2px #321e2d; }
+  #combo-timer { top:calc(51px + clamp(19px,3.1vw,31px)); }
+  #toasts { top:25%; }
+  .bubble { padding:3px 7px; }
+  .meter .lbl { gap:3px; }
+  #t-fart .icon { font-size:36px; }
+}

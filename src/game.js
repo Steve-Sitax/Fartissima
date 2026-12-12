@@ -1,5 +1,6 @@
 // The live game: the hero, the pedestrians, food, clouds, scoring and replay recording.
 import * as THREE from 'three';
+import { Crowd, clearActors } from './crowd.js';
 import { Character, POSE, newState } from './characters.js';
 import { makeCloud, updateCloud, smellRadius, cloudSnap } from './clouds.js';
 import { spawnFood, MAX_FOOD } from './food.js';
@@ -25,7 +26,7 @@ const TIER_AT = [10, 24, 42, 65]; // gas used -> size tier 1..5
 const BASE = [10, 25, 50, 90, 150];
 const NPC_COUNT = 32;
 // places where people stop to chat: café tables, the fountain rim, lamp posts, doorways
-const SPOTS = [[-22, -30], [22, 30], [0, -8.4], [8.4, 1], [-7.5, 4.5], [-14, 16], [16, -16], [-29, 6], [29, -6], [4, 24], [-6, -22], [24, 8]];
+const SPOTS = [[-2.7,8.35],[-22, -30], [22, 30], [0, -8.4], [8.4, 1], [-7.5, 4.5], [-14, 16], [16, -16], [-29, 6], [29, -6], [4, 24], [-6, -22], [24, 8]];
 
 const r2 = (v) => Math.round(v * 100) / 100;
 // Who gets hit: the blast zone (hair, faces) is a wide cone out of the butt or mouth; the hearing circle is bigger.
@@ -55,7 +56,7 @@ export class Game {
   reset(heroId = this.hero?.id || 'fat') {
     this.hero = heroById(heroId);
     this.lines = { ...LINES, ...this.hero.lines };
-    this.group.clear();
+    clearActors(this.group);
     this.time = 0;
     this.timeLeft = ROUND_TIME;
     this.over = false;
@@ -81,7 +82,9 @@ export class Game {
         mode: 'walk', modeT: 0, pending: null, hairT: 0, fleeFrom: null, reactPose: 0, group: null, slot: -1, chaseCd: 0 };
       this.npcs.push(n);
       // most people start out standing in a group, chatting
-      if (kind !== 'lady' && Math.random() < 0.65 && this.joinGroup(n, i)) {
+      // Give the player a little audience in view on the first beat.
+      const opening = [0,9,10].includes(i);
+      if (kind !== 'lady' && (opening || Math.random() < .61) && this.joinGroup(n,i,opening)) {
         const sp = this.slotPos(n.group, n.slot);
         n.s.x = sp.x; n.s.z = sp.z;
         n.mode = 'chat'; n.modeT = 5 + Math.random() * 30;
@@ -104,10 +107,16 @@ export class Game {
       wedding: { members: [add('bride', 'wedding', 'lead'), add('suit', 'wedding', 'groom'), add('photog', 'wedding', 'photog')] },
     };
     shuffle(Object.keys(this.troupes)).forEach((k, j) => Object.assign(this.troupes[k], { at: 25 + j * 50 + Math.random() * 15, done: false, active: false }));
+    this.crowd = new Crowd(this.group,this.npcs.map(n=>n.ch));
     this.activeTroupe = null;
     this.roster = this.npcs.map((n) => [KINDS.indexOf(n.kind), n.seed, n.variant || null]);
     this.clouds = [];
-    this.foods = Array.from({ length: 10 }, () => spawnFood(this.gino.s));
+    this.foods = Array.from({ length: 8 }, () => spawnFood(this.gino.s));
+    // Two readable choices right away, inside the otherwise empty spawn radius.
+    for(const [x,drink] of [[-5,false],[3.5,true]]) {
+      const food=pick(FOODS.filter(f=>!!f.drink===drink));
+      this.foods.push({x,z:10,i:FOODS.indexOf(food)});
+    }
     this.bubbles = [];
     this.emissions = [];
     this.gas = { fart: 15, burp: 10 };
@@ -152,6 +161,10 @@ export class Game {
     } else {
       this.gino.s.move = Math.max(0, this.gino.s.move - dt * 4);
       if (this.gino.poseT > 0) this.gino.poseT -= dt; else this.gino.s.pose = POSE.NORMAL;
+    }
+    if (this.time >= this.gino.quipAt && !this.sharting && !this.over) {
+      this.say(-1,pick(this.lines.hero),'hero');
+      this.gino.quipAt = undefined;
     }
     this.updateGroups(dt);
     if (!attract && !this.over) this.updateTroupes(dt);
@@ -313,6 +326,7 @@ export class Game {
     const fx = Math.sin(g.rot) * sign, fz = Math.cos(g.rot) * sign;
     let inBlast = 0, inHear = 0;
     for (const n of this.npcs) {
+      if (n.mode === 'puke' || (n.visitor && (n.after || ['leave','scatter','flee','parked'].includes(n.mode)))) continue;
       const dx = n.s.x - g.x, dz = n.s.z - g.z, d = Math.hypot(dx, dz) || 0.01;
       if (d < blastR && (d < 1.6 || (dx * fx + dz * fz) / d > BLAST_COS)) inBlast++;
       else if (d < hearR) inHear++;
@@ -350,7 +364,7 @@ export class Game {
     if (tier >= 4 && !sbd) this.ui.duck();
     const pw = this.hero.power;
     this.broadcast(em, hearRadius('fart', tier, style) * pw, blastRadius('fart', tier, style) * pw, -1);
-    if (tier >= 3 && Math.random() < 0.4) setTimeout(() => this.say(-1, pick(this.lines.hero), 'hero'), 700);
+    if (tier >= 3 && Math.random() < 0.4) g.quipAt = this.time + .7;
   }
 
   burp(tier) {
@@ -433,7 +447,7 @@ export class Game {
 
   // ---------- combos ----------
   // Blasts fired within CHAIN_WINDOW of each other form one combo: the scores add up and get
-  // multiplied (x1.5 for two, x2 for three ...). Farts and burps mix freely.
+  // multiplied by the capped chain multiplier. Farts and burps mix freely.
   addToChain(em) {
     const c = this.chain;
     if (c && !c.done && this.time - c.lastAt <= CHAIN_WINDOW) {
@@ -531,6 +545,8 @@ export class Game {
         // the truck comes in from the side away from the hero, stops next to the cloud, then leaves
         const side = this.gino.s.x > target.x ? -1 : 1;
         ev.lane = Math.max(-HALF + 3, Math.min(HALF - 3, target.z + 2.6));
+        // Keep the entire truck lane clear of the fountain.
+        if (Math.abs(ev.lane)<7) ev.lane=(Math.sign(target.z)||1)*7;
         ev.x0 = side * (HALF - 1);
         ev.stopX = Math.max(-HALF + 4, Math.min(HALF - 4, target.x + side * 3));
         ev.x1 = -side * (HALF + 8);
@@ -595,7 +611,8 @@ export class Game {
   }
 
   react(n, i, type, em) {
-    if (em.reacted.has(i)) return;
+    if (em.reacted.has(i) || n.mode === 'puke' ||
+        (n.visitor && (n.after || ['leave','scatter','flee'].includes(n.mode)))) return;
     em.reacted.add(i);
     const t = em.tier, s = n.s;
     const burp = em.kind === 'burp';
@@ -632,8 +649,36 @@ export class Game {
         s.hair = 1; n.hairT = 6; s.red = 1; n.after = 'leave'; this.troupes.wedding.upset = true; break;
       case 'groomW': pose = POSE.SHOCK; dur = 1.8; text = pick(this.lines.groom); pts = 20 + 8 * t; n.after = 'leave'; this.troupes.wedding.upset = true; break;
       case 'photo': pose = POSE.PHOTO; dur = 2; text = pick(this.lines.photog); cls = 'fan'; pts = 25 + 10 * t;
+        if (em.tier >= 3 || this.troupes.wedding.upset) {
+          this.troupes.wedding.upset = true;
+          n.after = 'leave';
+        }
         this.emit({ fx: 'flash' }); break;
     }
+    // Give each act a matching gesture and line. Draw from a shuffled bag per blast
+    // so the front row doesn't all deliver the same punchline.
+    const act = (p, key) => {
+      pose = p;
+      const bags = em.lines ||= {};
+      if (!bags[key]?.length) bags[key] = shuffle(this.lines[key]);
+      text = bags[key].pop();
+    };
+    const roll = Math.random();
+    if (type === 'fan' || type === 'fanClose') {
+      if (type === 'fanClose') s.hair=1;
+      if (t >= 3 && !em.judge) { act(POSE.JUDGE, 'judge'); em.judge = true; }
+      else if (roll < .24) act(POSE.BOW, 'bow');
+      else if (roll < .51) act(POSE.LAUGH, 'laugh');
+    } else if (type === 'blast' || (type === 'meh' && t >= 3 && roll < .55)) {
+      act(POSE.WINDMILL, 'windmill');
+    } else if (type === 'hair' && n.kind === 'woman' && roll < .64) {
+      act(POSE.PANIC, 'panic');
+    } else if (type === 'womanMeh' && !n.visitor && roll < .46) {
+      act(POSE.SWOON, 'swoon');
+    } else if (type === 'kidLaugh' || type === 'kidGiggle' || (type === 'stag' && roll < .45)) {
+      pose = POSE.LAUGH;
+    }
+    n.showUntil = this.time + Math.min(.86, dur);
     if (n.visitor) {
       if (n.mode !== 'react') n.prevMode = n.mode;
       n.mode = 'react'; n.modeT = dur; n.reactPose = pose;
@@ -671,8 +716,9 @@ export class Game {
   }
 
   // ---------- conversation groups ----------
-  joinGroup(n, i) {
-    const free = this.groups.filter((g) => g.slots.includes(-1));
+  joinGroup(n, i, opening = false) {
+    const free = this.groups.filter((g,index) => g.slots.includes(-1) &&
+      (opening ? index===0 : this.time>0 || index!==0));
     if (!free.length) return false;
     // prefer groups that already have people: crowds attract crowds
     free.sort((a, b) => b.slots.filter((x) => x >= 0).length - a.slots.filter((x) => x >= 0).length + (Math.random() - 0.5) * 3);
@@ -719,7 +765,7 @@ export class Game {
       }
       s.green = Math.max(0, s.green - dt * 0.2);
       s.red = Math.max(0, s.red - dt * 0.25);
-      if (n.hairT > 0) n.hairT -= dt; else s.hair = Math.max(0, s.hair - dt * 0.3);
+      if (n.hairT > 0) n.hairT -= dt; else s.hair = Math.max(0, s.hair - dt * (n.kind === 'fan' ? 1 : .3));
       if (n.chaseCd > 0) n.chaseCd -= dt;
       if (n.pending && this.time >= n.pending.at) {
         const p = n.pending; n.pending = null;
@@ -732,7 +778,8 @@ export class Game {
         const d = Math.hypot(s.x - c.x, s.z - c.z), R = smellRadius(c);
         if (d < R && c.strength * (1 - d / R) + 0.01 > worstK) { worst = c; worstK = c.strength * (1 - d / R) + 0.01; }
       }
-      if (worst && n.mode !== 'chase') {   // rage beats stench: a chasing lady ignores the cloud
+      const performing = n.mode === 'react' && this.time < n.showUntil;
+      if (worst && !performing && !['chase','puke','scatter','leave'].includes(n.mode)) {   // rage beats stench: a chasing lady ignores the cloud
         if (n.mode !== 'flee') {
           n.mode = 'flee';
           this.leaveGroup(n);
@@ -967,7 +1014,7 @@ export class Game {
   // which reaction a special visitor has to a blast
   visitorReaction(n, em, inBlast, hears) {
     if (!inBlast && !hears) return null;
-    if (n.mode === 'scatter' || n.mode === 'leave') return null;   // already on the way out: no second helping of points
+    if (n.after || ['scatter','leave','flee','puke'].includes(n.mode)) return null;   // already on the way out: no second helping of points
     const hard = inBlast || em.tier >= 3;
     switch (n.kind) {
       case 'kid': return em.kind === 'burp' && !n.ch.girl && hard ? 'kidLaugh' : hard ? 'kidEww' : 'kidGiggle';

@@ -10,7 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Fartissima</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💨</text></svg>" />
+  <link rel="icon" href="mark.svg" />
 </head>
 <body>
   <canvas id="game"></canvas>
@@ -21,11 +21,11 @@
   <!-- Phones: one tap to go full screen and sideways before anything else -->
   <div id="tapstart" class="screen hidden">
     <h1 class="logo"><span>F</span><span>A</span><span>R</span><span>T</span><span>I</span><span>S</span><span>S</span><span>I</span><span>M</span><span>A</span></h1>
-    <button id="btn-tapstart" class="big">👆 Tap to start</button>
+    <button id="btn-tapstart" class="big">Tap to start</button>
     <p class="fine" id="tap-note">Full screen, phone sideways. Tip: "Add to Home screen" starts it like an app.</p>
     <!-- only on an iPhone/iPad in the browser: Apple allows full screen only for home-screen apps -->
     <div id="ios-tip" class="card hidden">
-      <p><b>📲 Play full screen: make it an app</b></p>
+      <p><b>Play full screen: make it an app</b></p>
       <ol>
         <li>Tap <b>Share</b> <svg class="share-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 10H5v10h14V10h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> in the browser bar.</li>
         <li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li>
@@ -38,10 +38,10 @@
   <!-- In-game HUD -->
   <div id="hud" class="hidden">
     <div id="meters" class="panel">
-      <div class="meter"><span class="lbl">💨 Fart gas</span><div class="bar"><i id="m-fart"></i></div></div>
-      <div class="meter"><span class="lbl">🫧 Burp gas</span><div class="bar"><i id="m-burp"></i></div></div>
-      <div class="meter shart"><span class="lbl">💩 Shart risk</span><div class="bar"><i id="m-shart"></i></div></div>
-      <div id="last-food">Tummy: empty. Find food on the street!</div>
+      <div class="meter"><span class="lbl"><i class="icon fart" aria-hidden="true"></i> Fart gas</span><div class="bar"><i id="m-fart"></i></div></div>
+      <div class="meter"><span class="lbl"><i class="icon burp" aria-hidden="true"></i> Burp gas</span><div class="bar"><i id="m-burp"></i></div></div>
+      <div class="meter shart"><span class="lbl"><i class="icon risk" aria-hidden="true"></i> Shart risk</span><div class="bar"><i id="m-shart"></i></div></div>
+      <div id="last-food">Find food to fill your tanks.</div>
     </div>
     <div id="scores" class="panel">
       <div id="timer">3:00</div>
@@ -57,19 +57,18 @@
     <div id="combo-timer" class="hidden"><i></i><span>COMBO</span></div>
     <div id="train" class="hidden"></div>
     <div id="toasts"></div>
-    <div id="help">Click to grab the mouse &middot; mouse look &middot; WASD / ZQSD walk &middot; Shift run &middot; hold <b>Left mouse / F / Space</b> fart (mouse aims) &middot; hold <b>Right mouse / B</b> burp &middot; M music &middot; Esc pause</div>
+    <div id="help"><b>WASD / ZQSD</b> walk &nbsp; <b>Shift</b> run &nbsp; <b>Click</b> aim &nbsp; <b>Hold left / F</b> fart &nbsp; <b>Hold right / B</b> burp &nbsp; <b>Esc</b> pause</div>
   </div>
 
   <!-- Title screen -->
   <div id="title" class="screen">
+    <div class="poster">
     <h1 class="logo"><span>F</span><span>A</span><span>R</span><span>T</span><span>I</span><span>S</span><span>S</span><span>I</span><span>M</span><span>A</span></h1>
     <p class="sub">The noble art of public wind.</p>
-    <div class="card center">
-      <p>Four wind warriors. One piazza full of people. Pick your hero, eat street food, and let it rip.</p>
-    </div>
+
     <div class="buttons">
-      <button id="btn-start" class="big">Choose your wind warrior</button>
-      <button id="btn-hof">Hall of Fame replays</button>
+      <button id="btn-start" class="big">Pick your hero</button>
+      <button id="btn-hof">Hall of Fame</button>
       <button id="btn-lab">Sound lab</button>
     </div>
     <div class="settings">
@@ -80,6 +79,7 @@
     <div id="loading" class="hidden">Warming up the beans... <span id="load-pct">0%</span></div>
     <p class="fine">Real recorded sounds. Headphones recommended. Colleagues not.</p>
     <p class="fine"><a href="https://github.com/Steve-Sitax/Fartissima" target="_blank" rel="noopener">Free software (GPL v3)</a> · <a href="THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener">Licences</a> · <a href="https://github.com/Steve-Sitax/Fartissima/blob/main/CREDITS.md" target="_blank" rel="noopener">Credits</a></p>
+    </div>
   </div>
 
   <!-- Choose your wind warrior -->
@@ -115,13 +115,13 @@
     <p id="res-sub"></p>
     <div class="res-grid">
       <div class="res-card">
-        <h3>💨 Best combo</h3>
+        <h3><i class="icon fart" aria-hidden="true"></i> Best combo</h3>
         <b id="res-combo">0</b><small id="res-combo-lbl">-</small>
         <button id="btn-rp-combo">▶ Replay</button>
       </div>
       <div class="res-card hidden" id="res-shart-card">
-        <h3>💩 Shart cam</h3>
-        <b>💩</b><small>The moment it all went wrong</small>
+        <h3><i class="icon risk" aria-hidden="true"></i> Shart cam</h3>
+        <b><i class="icon risk" aria-hidden="true"></i></b><small>The moment it all went wrong</small>
         <button id="btn-rp-shart">▶ Replay</button>
       </div>
     </div>
@@ -139,7 +139,7 @@
     <p>The best of all time, on this computer.</p>
     <div class="res-grid">
       <div class="res-card wide">
-        <h3>💨 Best combo ever</h3>
+        <h3><i class="icon fart" aria-hidden="true"></i> Best combo ever</h3>
         <b id="hof-combo">0</b><small id="hof-combo-lbl">nothing yet</small>
         <button id="btn-hof-combo">▶ Replay</button>
       </div>
@@ -171,7 +171,7 @@
     <div id="rp-progress"><i></i></div>
     <div id="rp-hint">Drag to look around · scroll or pinch to zoom · double-click: auto camera</div>
     <div class="buttons">
-      <button id="btn-rp-slow">🐌 Slow-mo: off</button>
+      <button id="btn-rp-slow">Slow-mo: off</button>
       <button id="btn-rp-again">↺ Again</button>
       <button id="btn-rp-close">✕ Close</button>
     </div>

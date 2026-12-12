@@ -5,27 +5,27 @@
 // fart / burp: gas added (0-100 scale). shart: shart-meter change. stench: how bad the cloud is.
 // burpStink: garlic-style stink burp strength (0 = clean burp).
 export const FOODS = [
-  { id: 'beans',   emoji: '🫘', name: 'Baked beans',     fart: 38, burp: 0,  style: 'dry',    stench: 1.0, shart: 12,  note: 'Big brassy farts. Shart risk!' },
-  { id: 'chili',   emoji: '🌶️', name: 'Chili pepper',    fart: 30, burp: 5,  style: 'wet',    stench: 1.3, shart: 14,  note: 'Hot and wet. Shart risk!' },
-  { id: 'broc',    emoji: '🥦', name: 'Broccoli',        fart: 22, burp: 0,  style: 'dry',    stench: 1.7, shart: -8,  note: 'Toxic stench. Green: calms the belly' },
-  { id: 'egg',     emoji: '🥚', name: 'Boiled egg',      fart: 22, burp: 5,  style: 'sbd',    stench: 2.3, shart: 4,   note: 'Silent but deadly' },
-  { id: 'cheese',  emoji: '🧀', name: 'Old cheese',      fart: 16, burp: 0,  style: 'squeak', stench: 1.6, shart: 5,   note: 'Squeaky and stinky' },
-  { id: 'garlic',  emoji: '🧄', name: 'Garlic',          fart: 6,  burp: 20, style: 'dry',    stench: 1.2, shart: 2,   burpStink: 1.8, note: 'Stink burps' },
-  { id: 'onion',   emoji: '🧅', name: 'Raw onion',       fart: 12, burp: 15, style: 'dry',    stench: 1.3, shart: 3,   burpStink: 1.3, note: 'Stink burps' },
-  { id: 'pizza',   emoji: '🍕', name: 'Pizza slice',     fart: 16, burp: 12, style: 'dry',    stench: 0.9, shart: 8,   note: 'A bit of everything. Pepperoni!' },
-  { id: 'kebab',   emoji: '🥙', name: 'Kebab',           fart: 26, burp: 8,  style: 'wet',    stench: 1.2, shart: 16,  note: 'Soggy meat. Big shart risk!' },
-  { id: 'burrito', emoji: '🌯', name: 'Burrito',         fart: 34, burp: 5,  style: 'wet',    stench: 1.3, shart: 18,  note: 'Meat AND beans. Extreme soggy!' },
-  { id: 'hotdog',  emoji: '🌭', name: 'Hot dog',         fart: 16, burp: 6,  style: 'dry',    stench: 1.0, shart: 12,  note: 'Honest farts. Meat: shart risk!' },
-  { id: 'peach',   emoji: '🍑', name: 'Dodgy peach',     fart: 14, burp: 0,  style: 'wet',    stench: 0.9, shart: 20,  note: 'Very risky!' },
-  { id: 'gelato',  emoji: '🍦', name: 'Gelato',          fart: 12, burp: 6,  style: 'squeak', stench: 0.8, shart: 9,   note: 'Squeakers' },
-  { id: 'salad',   emoji: '🥗', name: 'Salad',           fart: 8,  burp: 0,  style: 'squeak', stench: 0.5, shart: -14, note: 'Little missers. Green: calms the belly' },
-  { id: 'banana',  emoji: '🍌', name: 'Banana',          fart: 5,  burp: 0,  style: 'dry',    stench: 0.6, shart: -18, note: 'Plugs the hole. Safe!' },
+  { id: 'beans',   name: 'Baked beans',     fart: 38, burp: 0,  style: 'dry',    stench: 1.0, shart: 12,  note: 'Big brassy farts. Shart risk!' },
+  { id: 'chili',   name: 'Chili pepper',    fart: 30, burp: 5,  style: 'wet',    stench: 1.3, shart: 14,  note: 'Hot and wet. Shart risk!' },
+  { id: 'broc',    name: 'Broccoli',        fart: 22, burp: 0,  style: 'dry',    stench: 1.7, shart: -8,  note: 'Toxic stench. Green: calms the belly' },
+  { id: 'egg',     name: 'Boiled egg',      fart: 22, burp: 5,  style: 'sbd',    stench: 2.3, shart: 4,   note: 'Silent but deadly' },
+  { id: 'cheese',  name: 'Old cheese',      fart: 16, burp: 0,  style: 'squeak', stench: 1.6, shart: 5,   note: 'Squeaky and stinky' },
+  { id: 'garlic',  name: 'Garlic',          fart: 6,  burp: 20, style: 'dry',    stench: 1.2, shart: 2,   burpStink: 1.8, note: 'Stink burps' },
+  { id: 'onion',   name: 'Raw onion',       fart: 12, burp: 15, style: 'dry',    stench: 1.3, shart: 3,   burpStink: 1.3, note: 'Stink burps' },
+  { id: 'pizza',   name: 'Pizza slice',     fart: 16, burp: 12, style: 'dry',    stench: 0.9, shart: 8,   note: 'A bit of everything. Pepperoni!' },
+  { id: 'kebab',   name: 'Kebab',           fart: 26, burp: 8,  style: 'wet',    stench: 1.2, shart: 16,  note: 'Soggy meat. Big shart risk!' },
+  { id: 'burrito', name: 'Burrito',         fart: 34, burp: 5,  style: 'wet',    stench: 1.3, shart: 18,  note: 'Meat AND beans. Extreme soggy!' },
+  { id: 'hotdog',  name: 'Hot dog',         fart: 16, burp: 6,  style: 'dry',    stench: 1.0, shart: 12,  note: 'Honest farts. Meat: shart risk!' },
+  { id: 'peach',   name: 'Dodgy peach',     fart: 14, burp: 0,  style: 'wet',    stench: 0.9, shart: 20,  note: 'Very risky!' },
+  { id: 'gelato',  name: 'Gelato',          fart: 12, burp: 6,  style: 'squeak', stench: 0.8, shart: 9,   note: 'Squeakers' },
+  { id: 'salad',   name: 'Salad',           fart: 8,  burp: 0,  style: 'squeak', stench: 0.5, shart: -14, note: 'Little missers. Green: calms the belly' },
+  { id: 'banana',  name: 'Banana',          fart: 5,  burp: 0,  style: 'dry',    stench: 0.6, shart: -18, note: 'Plugs the hole. Safe!' },
   // drinks
-  { id: 'cola',    emoji: '🥤', name: 'Cola',            fart: 4,  burp: 38, drink: true, shart: 0,  note: 'Massive burps' },
-  { id: 'beer',    emoji: '🍺', name: 'Beer',            fart: 12, burp: 30, drink: true, shart: 0,  style: 'wet', stench: 1.1, note: 'Big burps, beer farts' },
-  { id: 'prosecco',emoji: '🍾', name: 'Prosecco',        fart: 0,  burp: 28, drink: true, shart: 0,  note: 'Classy burps' },
-  { id: 'milk',    emoji: '🥛', name: 'Milk',            fart: 20, burp: 10, drink: true, shart: 0,  style: 'wet', stench: 1.4, note: 'Lactose: wet farts' },
-  { id: 'espresso',emoji: '☕', name: 'Triple espresso', fart: 6,  burp: 14, drink: true, shart: 0,  note: 'Tiny cup, hot little burps' },
+  { id: 'cola',    name: 'Cola',            fart: 4,  burp: 38, drink: true, shart: 0,  note: 'Massive burps' },
+  { id: 'beer',    name: 'Beer',            fart: 12, burp: 30, drink: true, shart: 0,  style: 'wet', stench: 1.1, note: 'Big burps, beer farts' },
+  { id: 'prosecco',name: 'Prosecco',        fart: 0,  burp: 28, drink: true, shart: 0,  note: 'Classy burps' },
+  { id: 'milk',    name: 'Milk',            fart: 20, burp: 10, drink: true, shart: 0,  style: 'wet', stench: 1.4, note: 'Lactose: wet farts' },
+  { id: 'espresso',name: 'Triple espresso', fart: 6,  burp: 14, drink: true, shart: 0,  note: 'Tiny cup, hot little burps' },
 ];
 // Spawn weights: risky items a bit rarer, drinks common enough for burps.
 export const FOOD_WEIGHT = { beans: 3, chili: 2, broc: 2, egg: 2, cheese: 2, garlic: 2, onion: 2, pizza: 3, kebab: 2, burrito: 2,
@@ -40,11 +40,17 @@ export const FART_NAMES = {
 export const BURP_NAMES = ['Hiccup', 'Burplet', 'Belch', 'Foghorn', 'VOLCANO'];
 
 export const LINES = {
+  judge: ['Ten out of ten. Nine for smell.', 'A perfect ten! From BOTH judges!', 'No notes. Just one long one.', 'I was saving this for the final!', 'Ten! Now sign my paddle!'],
+  bow: ['I studied for YEARS to do that.', 'Maestro, I resign.', 'We are not worthy!', 'And without sheet music!', 'The student has passed the master.'],
+  laugh: ['My ribs! Stop!', 'He did the little one first!', 'I think it winked at me!', 'It had a sequel!', 'You owe me a clean shirt!'],
+  swoon: ['Catch me, Giuseppe!', 'I see my nonna!', 'Tell my plants I love them.', 'Is that you, Papa?', 'The tunnel smells too!'],
+  windmill: ['I was facing the OTHER WAY!', 'My socks just turned around!', 'Which way is up?!', 'I can feel my fillings!', 'My knees are applauding!'],
+  panic: ['Where did my parting go?!', 'I asked for WAVES!', 'My curls are inside out!', 'Find my fringe!', 'Are my ears still there?!', 'Quick! Before it sets!'],
   fan: ["He's Mary Poopins, y'all!", 'BRAVO!', 'MAGNIFICO!', 'Legend!', '10/10!', 'Respect, bro!', 'Encore!', 'Now THAT is art!', 'Bellissimo!', 'Absolute unit!', 'Mamma mia, what a tone!', 'Do it again!', 'Grazie maestro!', 'Is that a tuba?!', 'Pure Pavarotti!', 'My grandfather wept.', 'I just got goosebumps.', 'Frame it!', 'Better than the opera!', 'Tell your mamma I said bravo!', 'Standing ovation!', 'That had a chorus!', 'Is he OK? Who cares, BRAVO!', 'That one had a key change!', 'Sir, that was a masterpiece.', 'I am naming my son after that one.', 'Play it again at my wedding!'],
   fanBurp: ['What a belch!', 'Rattled my teeth!', 'BRAVO!', 'Pure bass!', 'Champion!', 'Burp of the year!', 'The windows shook!', 'Did the fountain just ripple?', 'Somebody give him a microphone!', 'I felt it in my wallet!', 'That burp paid rent!'],
   meh: ['Dude...', 'Really?!', 'Grow up.', 'Not cool, man.', 'Seriously?', 'Classy.', '*sigh*', 'Wow. Just wow.', 'My lawyer will hear about this.', 'I was eating a sandwich...', 'Was that a duck?', 'Unbelievable.', 'I need a new nose.', 'Not in front of the kids!', 'This is a family piazza!', 'I paid for this view.', 'Is this an art installation?', 'My dog does that. My dog is ashamed.', 'I am calling my cousin. He is a lawyer.'],
   curse: ['#@$%&!', '%&@#!!', 'BUTT PIG!', 'PIG!', 'MY HAIR!!', '@#$%!!', 'Che schifo!', 'Animal!', '$#@!% you!', 'Disgusting!', 'I just had it DONE!', 'My perm! My PERM!', 'Three hours at the salon!', 'I look like a broom!', 'You exhaust pipe!', 'Flatulent walrus!', '#@$! gas bag!', 'My hairspray is melting!', 'My blow-dry cost fifty euro!', 'I look like a startled cat!'],
-  flee: ['EWWW!', 'Mamma mia!', 'My eyes!', 'What died?!', 'GAS! GAS! GAS!', 'I can taste it!', 'Run!', 'Oh no no no', '*gag*', 'Who did that?!', 'It burns!', 'My eyebrows are gone!', 'The pigeons are fleeing too!', 'Call the priest!', 'It follows me!', 'Tastes like cabbage!', 'Nooo, my gelato!', 'It is in my clothes!', 'I see colours!', 'Mamma, the smell!', 'Hold your breath!', 'I can hear it AND smell it!', 'Save the children! And my shoes!', 'My nose hair just fell out!', 'It is following my Wi-Fi!', 'Not the linen! NOT THE LINEN!'],
+  flee: ['I swallowed a bit!', 'Even the fountain is crying!', 'It has followed me home before!', 'Why did I breathe IN?!', 'I can smell it with my ears!', 'My perfume surrendered!', 'EWWW!', 'Mamma mia!', 'My eyes!', 'What died?!', 'GAS! GAS! GAS!', 'I can taste it!', 'Run!', 'Oh no no no', '*gag*', 'Who did that?!', 'It burns!', 'My eyebrows are gone!', 'The pigeons are fleeing too!', 'Call the priest!', 'It follows me!', 'Tastes like cabbage!', 'Nooo, my gelato!', 'It is in my clothes!', 'I see colours!', 'Mamma, the smell!', 'Hold your breath!', 'I can hear it AND smell it!', 'Save the children! And my shoes!', 'My nose hair just fell out!', 'It is following my Wi-Fi!', 'Not the linen! NOT THE LINEN!'],
   empty: ['...nothing.', '*pfft*... nope.', 'Tank empty!', 'Need food!'],
   eat: ['Mmm!', 'Nom nom', 'Delizioso!', '*gulp*', 'More!', 'Yum!'],
   shart: ['Uh oh.', 'Oh no.', '...that was not air.'],
@@ -89,7 +95,7 @@ export const pick = (a) => a[(Math.random() * a.length) | 0];
 // stats: 1-5 bars on the choose screen. lines: replace the default lines above for this hero.
 export const HEROES = [
   {
-    id: 'boy', name: 'Little Luca', age: 9, emoji: '👦',
+    id: 'boy', name: 'Little Luca', age: 9,
     blurb: 'Quick and cheeky. Small tank, high squeaky voice. Mamma will hear about this.',
     intro: 'You are Luca. Luca is 9. Luca is always hungry. Luca has a gift, and it is not homework.',
     tips: [
@@ -98,7 +104,7 @@ export const HEROES = [
       'Hold the button longer for a bigger blast. Your tank is small, so pick your moment.',
       'Some grown-ups think you are a legend. Women get their hair blown wild and ask where your mother is.',
       'Chain farts and burps fast after each other for a <b>combo</b>. Only your <b>best combo</b> counts. Burps score a bit less.',
-      'Your belly is young and tough: the <b>💩 shart meter</b> rises slowly. But it still rises.',
+      'Your belly is young and tough: the <b>shart meter</b> rises slowly. But it still rises.',
     ],
     speed: 4.6, run: 7.2, tank: 70, power: 0.8, stench: 0.85, control: 1.4, pitch: 1.25,
     stats: { speed: 5, blast: 2, stench: 2, control: 5 },
@@ -118,7 +124,7 @@ export const HEROES = [
     },
   },
   {
-    id: 'man', name: 'Marco', age: 35, emoji: '🧔',
+    id: 'man', name: 'Marco', age: 35,
     blurb: 'Mister Average. Decent speed, decent blast, decent control. Nobody expects it from him.',
     intro: 'You are Marco. Marco is 35. Marco is nobody special. That is his secret weapon.',
     tips: [
@@ -127,7 +133,7 @@ export const HEROES = [
       'Hold the button longer for a bigger blast. Aim with the mouse.',
       'Some guys love a good one. Women get their hair blown wild. Everybody runs from the stench.',
       'Chain farts and burps fast after each other for a <b>combo</b>. Only your <b>best combo</b> counts. Burps score a bit less.',
-      'Watch the <b>💩 shart meter</b>. Push your luck with the wrong food and it is game over.',
+      'Watch the <b>shart meter</b>. Push your luck with the wrong food and it is game over.',
     ],
     speed: 4.0, run: 6.6, tank: 100, power: 1, stench: 1, control: 1.1, pitch: 1.05,
     stats: { speed: 4, blast: 3, stench: 3, control: 4 },
@@ -139,7 +145,7 @@ export const HEROES = [
     },
   },
   {
-    id: 'fat', name: 'Gino', age: 48, emoji: '🍝',
+    id: 'fat', name: 'Gino', age: 48,
     blurb: 'Big belly, big thunder. Slow on his feet, but his blasts reach the other side of the square.',
     intro: 'You are Gino. Gino is big. Gino is hungry. Gino has a gift.',
     tips: [
@@ -148,7 +154,7 @@ export const HEROES = [
       "Hold the button longer for a bigger blast. Gino's thunder reaches the whole square.",
       'Some guys love a good one. Women get their hair blown wild. Everybody runs from the stench.',
       'Chain farts and burps fast after each other for a <b>combo</b>. Only your <b>best combo</b> counts. Burps score a bit less.',
-      'Watch the <b>💩 shart meter</b>. Too much of the wrong food and it is game over.',
+      'Watch the <b>shart meter</b>. Too much of the wrong food and it is game over.',
     ],
     speed: 3.4, run: 5.6, tank: 100, power: 1.2, stench: 1.1, control: 0.9, pitch: 0.94,
     stats: { speed: 2, blast: 5, stench: 4, control: 3 },
@@ -160,7 +166,7 @@ export const HEROES = [
     },
   },
   {
-    id: 'old', name: 'Nonno Beppe', age: 84, emoji: '👴',
+    id: 'old', name: 'Nonno Beppe', age: 84,
     blurb: 'Slow and wobbly, with a stench from another century. His valve is loose: sharts come easy.',
     intro: 'You are Nonno Beppe. Beppe is 84. Beppe has seen everything. Now the piazza will smell everything.',
     tips: [
@@ -169,7 +175,7 @@ export const HEROES = [
       'Hold the button longer for a bigger blast. You are slow, so let the stench do the walking.',
       'The young guys call you a veteran. Women get their hair blown wild and call you a dirty old man.',
       'Chain farts and burps fast after each other for a <b>combo</b>. Only your <b>best combo</b> counts. Burps score a bit less.',
-      'Your valve is old: the <b>💩 shart meter</b> climbs fast. One wrong fart and you go home early.',
+      'Your valve is old: the <b>shart meter</b> climbs fast. One wrong fart and you go home early.',
     ],
     speed: 2.7, run: 3.9, tank: 100, power: 1.05, stench: 1.35, control: 0.65, pitch: 0.86,
     stats: { speed: 1, blast: 3, stench: 5, control: 1 },

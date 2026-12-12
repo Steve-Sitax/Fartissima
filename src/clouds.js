@@ -45,6 +45,15 @@ function puffTexture() {
   grad.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = grad;
   g.fillRect(0, 0, s, s);
+  // A scalloped, softly lit rim reads as a cartoon puff even at low opacity.
+  g.lineWidth=3;
+  for(let i=0;i<7;i++){
+    const a=i*Math.PI*2/7;
+    const x=64+32*Math.cos(a),y=64+29*Math.sin(a);
+    g.strokeStyle='rgba(255,255,255,.62)';
+    g.beginPath();g.arc(x,y,21,a-.94,a+.94);g.stroke();
+    g.fillStyle='rgba(255,255,255,.38)';g.fill();
+  }
   const t = new THREE.CanvasTexture(cv);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
@@ -84,10 +93,11 @@ export class CloudRenderer {
         const wob = t * (0.6 + rnd()) + i;
         s.position.set(x + Math.cos(ang + wob * 0.1) * rad, Math.max(0.3, y + h + Math.sin(wob) * 0.15), z + Math.sin(ang + wob * 0.1) * rad);
         const size = r * (0.55 + rnd() * 0.5) * (1 + Math.sin(wob * 1.3) * 0.08);
-        s.scale.set(size, size, 1);
+        s.scale.set(size, size*.88, 1);
+        s.material.rotation = Math.sin(wob)*.29;
         s.material.color.copy(this.colors[col]);
         const near = cam ? Math.min(1, Math.max(0.15, (s.position.distanceTo(cam) - 1.5) / 4)) : 1;
-        s.material.opacity = Math.min(0.55, str * 0.6) * near * (thin ? 0.4 : 1);
+        s.material.opacity = Math.min(0.44, str * 0.52) * near * (thin ? 0.4 : 1);
         s.visible = true;
       }
     }
