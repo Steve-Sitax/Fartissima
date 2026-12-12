@@ -14,8 +14,8 @@ export function setupTouch({ input, look, isPlaying, pause }) {
   el.innerHTML = `
     <div id="stick-zone"><div id="stick-base"><div id="stick-knob"></div></div></div>
     <div id="look-zone"></div>
-    <button id="t-burp" class="t-btn">🫧<span>BURP</span></button>
-    <button id="t-fart" class="t-btn">💨<span>FART</span></button>
+    <button id="t-burp" class="t-btn"><i class="icon burp" aria-hidden="true"></i><span>BURP</span></button>
+    <button id="t-fart" class="t-btn"><i class="icon fart" aria-hidden="true"></i><span>FART</span></button>
     <button id="t-pause" class="t-small">❚❚</button>`;
   document.body.appendChild(el);
   const $ = (id) => document.getElementById(id);
@@ -76,6 +76,7 @@ export function setupTouch({ input, look, isPlaying, pause }) {
       btn.setPointerCapture(e.pointerId);
       bx = e.clientX; by = e.clientY;
       input[key] = true;
+      input[key === 'touchFart' ? 'tapFart' : 'tapBurp'] = true;
       btn.classList.add('on');
     });
     btn.addEventListener('pointermove', (e) => {
@@ -108,7 +109,7 @@ export function setupTouch({ input, look, isPlaying, pause }) {
 // Full screen and landscape on phones, where the browser allows it.
 export async function goFullscreen() {
   try {
-    if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' });
+    if (!document.fullscreenElement && navigator.userActivation?.isActive !== false) await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' });
     await screen.orientation?.lock?.('landscape');
   } catch { /* iPhone Safari and some browsers say no; the game still works */ }
 }

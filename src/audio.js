@@ -52,22 +52,55 @@ export class Sfx {
     const files = [...new Set([...Object.values(pools), ...Object.values(voices)].flat().map((c) => c.f))];
     let done = 0;
     await Promise.all(files.map(async (f) => {
-      const res = await fetch(`sfx/${f}.mp3`);
-      const buf = await ctx.decodeAudioData(await res.arrayBuffer());
-      this.buffers.set(f, buf);
-      onProgress?.(++done / files.length);
+      try {
+        const res = await fetch(`sfx/${f}.mp3`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        this.buffers.set(f, await ctx.decodeAudioData(await res.arrayBuffer()));
+      } catch (error) {
+        // One missing sample shouldn't strand the whole game on its loading screen.
+        console.warn('Skipping unavailable sound', f, error);
+      } finally {
+        onProgress?.(++done / files.length);
+      }
     }));
   }
 
   startBackground() {
     if (this.bgStarted) return;
     this.bgStarted = true;
-    const s = this.ctx.createBufferSource();
-    s.buffer = this.buffers.get('amb_piazza');
-    s.loop = true;
-    s.connect(this.ambBus);
-    s.start();
+    // Different loop lengths keep the water and chatter from repeating together.
+    this.beds = voices.amb.map(({ f }) => {
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.buffers.get(f) || null;
+      src.loop = true;
+      const gain = this.ctx.createGain(), pan = this.ctx.createStereoPanner();
+      gain.gain.value = 0;
+      src.connect(gain).connect(pan).connect(this.ambBus);
+      if (src.buffer) src.start();
+      return { gain: gain.gain, pan: pan.pan };
+    });
     this.music.start();
+  }
+
+  // One moving stereo mix instead of a separate audio source for every pedestrian.
+  ambience(camera, chars) {
+    if (!this.beds || this.ctx.currentTime < this.nextMix) return;
+    const now = this.ctx.currentTime;
+    this.nextMix = now + 0.1;
+    const [crowd, water] = this.beds;
+    const { x, z } = camera.position, m = camera.matrixWorld.elements;
+    const side = (dx, dz) => (dx * m[0] + dz * m[2]) / Math.max(1, Math.hypot(dx, dz));
+    let weight = 0, stereo = 0;
+    for (let i = 1; i < chars.length; i++) {
+      const p = chars[i].root.position, dx = p.x - x, dz = p.z - z;
+      const w = Math.max(0, 1 - Math.hypot(dx, dz) / 18) ** 2;
+      weight += w;
+      stereo += w * side(dx, dz);
+    }
+    crowd.gain.setTargetAtTime(0.27 + Math.min(0.57, weight * 0.18), now, 0.4);
+    crowd.pan.setTargetAtTime(0.65 * stereo / (1 + weight), now, 0.3);
+    water.gain.setTargetAtTime(1.35 / (1 + (Math.hypot(x, z) / 11) ** 3), now, 0.25);
+    water.pan.setTargetAtTime(side(-x, -z) * 0.78, now, 0.18);
   }
 
   // The piazza goes quiet for a moment after a big one.

@@ -1,5 +1,6 @@
 // Plays back a recorded clip with its own puppet characters.
 import * as THREE from 'three';
+import { Crowd, clearActors } from './crowd.js';
 import { Character, newState } from './characters.js';
 import { KINDS } from './game.js';
 
@@ -33,10 +34,11 @@ export class Replay {
   }
 
   start(clip) {
-    this.group.clear();
+    clearActors(this.group);
     this.clip = clip;
     this.chars = [new Character('hero', 1, clip.hero || 'fat'), ...clip.roster.map(([k, seed, variant]) => new Character(KINDS[k], seed, variant || undefined))];
     for (const c of this.chars) this.group.add(c.root);
+    this.crowd = new Crowd(this.group,this.chars.slice(1));
     this.states = this.chars.map(() => newState());
     this.group.visible = true;
     this.speed = this.speed || 1;
@@ -56,7 +58,9 @@ export class Replay {
   stop() {
     this.sfx.stopAll();
     this.group.visible = false;
-    this.group.clear();
+    clearActors(this.group);
+    this.crowd = null;
+    this.chars = [];
     this.clip = null;
   }
 

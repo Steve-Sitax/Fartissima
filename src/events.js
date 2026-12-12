@@ -3,6 +3,7 @@
 // event { fx: 'toxic', kind, x, z, seed, ... }, so replays play the same scene again.
 import * as THREE from 'three';
 import { Character, POSE, newState } from './characters.js';
+import { clearActors } from './crowd.js';
 import { HALF } from './world.js';
 import { LINES } from './data.js';
 
@@ -36,6 +37,9 @@ function makeBird(parent) {
   part(new THREE.SphereGeometry(0.22, 12, 10), '#7f8c9a', g, 0, 0, 0, true).scale.set(1, 0.85, 1.4);
   const head = part(new THREE.SphereGeometry(0.13, 10, 8), '#6b7785', g, 0, 0.12, 0.28, true);
   part(new THREE.ConeGeometry(0.04, 0.1, 6), '#f39c12', head, 0, -0.01, 0.13).rotation.x = Math.PI / 2;
+  const collar = part(new THREE.SphereGeometry(.154,10,7),'#27938a',g,0,.056,.204);
+  collar.scale.set(1.05,.83,.88);
+  part(new THREE.SphereGeometry(.14,10,7),'#c4d2da',g,0,-.071,.121).scale.set(1.17,.9,1.27);
   const eyes = [], xs = [];
   for (const sx of [-1, 1]) {
     eyes.push(part(new THREE.SphereGeometry(0.035, 6, 4), '#111111', head, sx * 0.07, 0.04, 0.09));
@@ -49,12 +53,28 @@ function makeBird(parent) {
   for (const sx of [-1, 1]) {
     const piv = new THREE.Group();
     piv.position.set(sx * 0.16, 0.05, 0);
-    part(new THREE.BoxGeometry(0.38, 0.03, 0.22), '#5d6d7e', piv, sx * 0.19, 0, 0);
+    const shoulder=part(new THREE.SphereGeometry(.155,10,6),'#687f9b',piv,sx*.117,0,0);
+    shoulder.scale.set(1.43,.34,1);
+    for(let i=0;i<4;i++){
+      const feather=part(new THREE.SphereGeometry(.054,8,5),i%2?'#3e516b':'#536688',piv,sx*(.279-i*.023),0,.085-i*.069);
+      feather.scale.set(3.05,.56,1);
+      feather.rotation.y=sx*i*.139;
+    }
+    const tail=part(new THREE.SphereGeometry(.086,9,6),'#47546b',g,sx*.058,.034,-.32);
+    tail.scale.set(1,.54,1.85);
+    tail.rotation.y=-sx*.23;
     g.add(piv);
     wings.push({ piv, sx });
   }
   const legs = [];
-  for (const sx of [-1, 1]) legs.push(part(new THREE.CylinderGeometry(0.015, 0.015, 0.16, 5), '#f39c12', g, sx * 0.07, -0.25, 0));
+  for (const sx of [-1,1]) {
+    const foot=part(new THREE.CylinderGeometry(.019,.018,.16,6),'#ec8421',g,sx*.07,-.25,0);
+    for(const s of [-1,1]) {
+      const toe=part(new THREE.SphereGeometry(.022,7,5),'#ff972a',foot,s*.029,-.083,.04);
+      toe.scale.z=3.1; toe.rotation.y=s*.52;
+    }
+    legs.push(foot);
+  }
   parent.add(g);
   return { g, head, eyes, xs, wings, legs };
 }
@@ -64,11 +84,12 @@ class Birds {
     this.dur = 10;
     this.sfx = sfx;
     const r = rng(ev.seed);
-    this.birds = Array.from({ length: 10 }, (_, k) => {
+    this.birds = Array.from({ length: 12 }, (_, k) => {
       const b = makeBird(root);
-      b.ang = (k / 10) * Math.PI * 2;
+      b.g.scale.setScalar(1.67);
+      b.ang = (k / 12) * Math.PI * 2;
       b.rad = 3 + r() * 3;
-      b.h = 9 + r() * 3;
+      b.h = 5.35 + r() * 1.8;
       b.j = r() * 0.6;
       b.spin = (r() - 0.5) * 12;
       b.cx = ev.x; b.cz = ev.z;
@@ -94,16 +115,16 @@ class Birds {
         b.lx = x; b.lz = z;
       } else if (t < tl) {
         const k = (t - tf) / (tl - tf);
-        x = b.lx; z = b.lz; y = lerp(b.h, 0.25, k * k);
+        x = b.lx; z = b.lz; y = lerp(b.h, 0.43, k * k);
         spin = (t - tf) * b.spin;
         b.g.rotation.set(spin, spin * 0.5, Math.PI * k);
       } else if (t < ts) {
-        x = b.lx; z = b.lz; y = 0.25;
+        x = b.lx; z = b.lz; y = 0.43;
         back = 1;
         b.g.rotation.set(0, b.away, Math.PI);   // legs up
         if (!b.landed) { b.landed = true; this.thuds++; if (this.thuds <= 3) this.sfx.thud(); }
       } else if (t < tu) {
-        x = b.lx; z = b.lz; y = 0.25 + Math.abs(Math.sin((t - ts) * 20)) * 0.12;
+        x = b.lx; z = b.lz; y = 0.43 + Math.abs(Math.sin((t - ts) * 20)) * 0.12;
         const k = (t - ts) / (tu - ts);
         b.g.rotation.set(Math.sin(t * 30) * 0.4, b.away, Math.PI * (1 - ease(k)));   // shake, flip upright
       } else {
@@ -138,7 +159,20 @@ class FireTruck {
     for (const [x, z] of [[-1.1, -2], [1.1, -2], [-1.1, 2.2], [1.1, 2.2]]) {
       const w = part(new THREE.CylinderGeometry(0.5, 0.5, 0.35, 16), '#222222', g, x, 0.5, z, true);
       w.rotation.z = Math.PI / 2;
+      part(new THREE.CylinderGeometry(.28,.28,.39,12),'#ded8c4',g,x,.5,z).rotation.z=Math.PI/2;
+      part(new THREE.CylinderGeometry(.14,.14,.41,10),'#8f2930',g,x,.5,z).rotation.z=Math.PI/2;
     }
+    for (const s of [-1,1]) {
+      part(new THREE.BoxGeometry(.058,.71,1.26),'#85dcf2',g,s*1.12,1.79,2.29);
+      part(new THREE.BoxGeometry(.1,.085,.32),'#452239',g,s*1.17,1.3,1.86);
+      part(new THREE.BoxGeometry(.48,.22,.11),'#fff3aa',g,s*.81,.82,3.15);
+      for (const z of [-1.6,.12]) {
+        part(new THREE.BoxGeometry(.1,.82,1.37),'#e3ddd2',g,s*1.12,1.49,z);
+        for(let i=0;i<5;i++) part(new THREE.BoxGeometry(.12,.044,1.34),'#847776',g,s*1.12,1.16+i*.157,z);
+      }
+    }
+    for (let j=-1;j<2;j++) part(new THREE.BoxGeometry(1.05,.075,.09),'#44283d',g,0,.98+j*.14,3.12);
+    part(new THREE.BoxGeometry(2.36,.19,.25),'#49384a',g,0,.55,3.22);
     this.lights = [part(new THREE.SphereGeometry(0.18, 10, 8), '#3399ff', g, -0.7, 2.4, 2.3), part(new THREE.SphereGeometry(0.18, 10, 8), '#3399ff', g, 0.7, 2.4, 2.3)];
     // the vacuum: tank on the roof and a hose that swings over to the cloud
     part(new THREE.CylinderGeometry(0.7, 0.7, 3.4, 18), '#f1c40f', g, 0, 2.5, -0.6, true).rotation.x = Math.PI / 2;
@@ -148,6 +182,7 @@ class FireTruck {
     hoseGeo.translate(0, 1.5, 0);
     part(hoseGeo, '#555555', this.hose, 0, 0, 0, true);
     part(new THREE.ConeGeometry(0.6, 0.8, 16, 1, true), '#333333', this.hose, 0, 3.3, 0).rotation.x = Math.PI;
+    for(let i=0;i<7;i++) part(new THREE.CylinderGeometry(.258,.258,.081,12),'#efc640',this.hose,0,.32+i*.38,0);
     g.add(this.hose);
     root.add(g);
     this.dir = Math.sign(ev.stopX - ev.x0) || 1;
@@ -197,7 +232,7 @@ class FireTruck {
       return true;
     });
   }
-  dispose() { for (const p of this.sucks) { this.root.remove(p.m); p.m.material.dispose(); } }
+  dispose() { this.puffGeo.dispose(); for (const p of this.sucks) { this.root.remove(p.m); p.m.material.dispose(); } }
 }
 
 // ---------------------------------------------------------------- nuclear team
@@ -208,8 +243,8 @@ class Hazmat {
     this.sfx = sfx;
     const r = rng(ev.seed);
     const from = r() * Math.PI * 2;
-    const sx = Math.max(-HALF + 2, Math.min(HALF - 2, ev.x + Math.cos(from) * 14));
-    const sz = Math.max(-HALF + 2, Math.min(HALF - 2, ev.z + Math.sin(from) * 14));
+    const sx = Math.max(-HALF + 2, Math.min(HALF - 2, ev.x + Math.cos(from) * 10));
+    const sz = Math.max(-HALF + 2, Math.min(HALF - 2, ev.z + Math.sin(from) * 10));
     this.team = ['geiger', 'geiger', 'writer'].map((tool, k) => {
       const c = new Character('hazmat', 50 + k, tool);
       root.add(c.root);
@@ -274,9 +309,24 @@ class Windows {
     const centre = Math.max(-28, Math.min(28, alongX ? cam.x + f.x * tHit : cam.z + f.z * tHit));
     const extras = ['nightcap', 'curlers', 'foam', 'none', 'none', 'none', 'none', 'none'];
     this.heads = Array.from({ length: 8 }, (_, k) => {
-      const along = centre + (k - 3.5) * 3.2 + (r() - 0.5);
-      const y = 3.4 * (1 + (k % 3)) + 1.7;
+      // Keep the near row low. Across the square the flags cross that row,
+      // so use upstairs windows and leave a gap behind the fountain.
+      const far = tHit>34;
+      const slot = far ? [-7,-5,-4,-3,2,3,4,6][k] : k-4;
+      const mid = Math.max(-5,Math.min(5,Math.round(centre*.3)));
+      const along = (mid+slot+.5)*(10/3);
+      const ledge = far ? 7.42 : 4.02;
+      const scale = far ? 2.48 : 1.83;
+      const frame = new THREE.Group();
+      frame.position.set(alongX ? along : sign*wall, ledge, alongX ? sign*wall : along);
+      frame.rotation.y = alongX ? (sign < 0 ? 0 : Math.PI) : -sign * Math.PI / 2;
+      root.add(frame);
+      part(new THREE.BoxGeometry(1.43,2.1,.08),'#37243e',frame,0,1.08,.04);
+      part(new THREE.BoxGeometry(2.66,.19,1.46),'#fff2cd',frame,0,0,.68);
+      const shirt = ['#169598','#e6514f','#e99b26','#5e64ae'][k%4];
       const g = new THREE.Group();
+      g.scale.setScalar(scale);
+      part(new THREE.SphereGeometry(.39,12,8),shirt,g,0,-.46,-.13).scale.set(1.27,.55,.77);
       const skin = ['#f2c9a0', '#e0ac7e', '#c68a5e', '#f5d6b8', '#8d5a3b'][(r() * 5) | 0];
       part(new THREE.SphereGeometry(0.42, 16, 12), skin, g, 0, 0, 0, true);
       const hair = ['#2b1a10', '#5a3a1e', '#d9a441', '#eeeeee', '#111111'][(r() * 5) | 0];
@@ -284,7 +334,10 @@ class Windows {
       for (const sx of [-1, 1]) {
         part(new THREE.SphereGeometry(0.09, 8, 6), '#ffffff', g, sx * 0.15, 0.08, 0.36);
         part(new THREE.SphereGeometry(0.045, 6, 4), '#111111', g, sx * 0.15, 0.08, 0.44);
+        part(new THREE.SphereGeometry(.039,8,6),hair,g,sx*.15,.21,.353).scale.set(2.15,.7,1);
+        part(new THREE.SphereGeometry(.082,8,6),skin,g,sx*.4,0,0);
       }
+      part(new THREE.SphereGeometry(.079,10,8),skin,g,0,-.03,.422);
       part(new THREE.SphereGeometry(0.07, 8, 6), '#5a1a1a', g, 0, -0.18, 0.38).scale.set(1, 1.3, 0.5);   // the "O" mouth
       const extra = extras[(k + (ev.seed & 7)) % extras.length];
       if (extra === 'nightcap') {
@@ -297,12 +350,9 @@ class Windows {
         part(new THREE.SphereGeometry(0.3, 10, 8), '#ffffff', g, 0, -0.25, 0.18).scale.set(1.2, 0.8, 0.8);   // shaving foam
       }
       // hands on the sill
-      for (const sx of [-1, 1]) part(new THREE.SphereGeometry(0.12, 8, 6), skin, g, sx * 0.5, -0.5, 0.2);
-      root.add(g);
-      const inward = -sign;
-      const pos = alongX ? { x: along, z: sign * (wall - 0.1) } : { x: sign * (wall - 0.1), z: along };
-      const face = alongX ? (inward > 0 ? 0 : Math.PI) : (inward > 0 ? Math.PI / 2 : -Math.PI / 2);
-      return { g, face, pos, y, delay: r() * 1.5, out: 0.6 + r() * 0.4, leave: 8.2 + r() * 1.2, look: r() * 6, inward, alongX,
+      for (const sx of [-1, 1]) part(new THREE.SphereGeometry(0.12, 8, 6), skin, g, sx * .38, -0.48, 0.14);
+      frame.add(g);
+      return { g, frame, y:.59*scale, delay: r() * 1.5, out: far ? .92 : .78, leave: 8.2 + r() * 1.2, look: r() * 6,
         line: k % 3 === 0 ? LINES.window[2 + ((ev.seed >>> k) % (LINES.window.length - 2))] : k % 2 ? '?' : '??' };
     });
     this.bubbles = [];
@@ -310,11 +360,11 @@ class Windows {
   update(t) {
     for (const h of this.heads) {
       const k = t < h.leave ? ease((t - h.delay) / 0.6) : 1 - ease((t - h.leave) / 0.4);
-      const d = k * h.out * h.inward;
-      h.g.position.set(h.pos.x + (h.alongX ? 0 : d), h.y, h.pos.z + (h.alongX ? d : 0));
-      h.g.visible = k > 0.01;
-      h.g.rotation.y = h.face + Math.sin(t * 2 + h.look) * 0.5;   // looking left and right
-      if (t > h.delay + 0.4 && !h.said) { h.said = true; this.bubbles.push({ text: h.line, cls: 'chat', t0: t, life: 5.5, obj: h.g, dy: 0.8 }); }
+      h.frame.visible = k > 0.01;
+      h.g.position.set(0, h.y, lerp(-1.75,h.out,k));
+      h.g.rotation.x = .13;
+      h.g.rotation.y = Math.sin(t * 2 + h.look) * 0.35;   // looking left and right
+      if (t > h.delay + 0.4 && !h.said) { h.said = true; this.bubbles.push({ text: h.line, cls: 'chat', t0: t, life: 5.5, obj: h.g, dy: .64*h.g.scale.y }); }
     }
   }
 }
@@ -346,7 +396,7 @@ export class Happenings {
     this.list = this.list.filter((a) => {
       if (a.t < a.scene.dur) return true;
       a.scene.dispose?.();
-      this.root.remove(a.group);
+      clearActors(a.group); this.root.remove(a.group);
       return false;
     });
   }
@@ -367,7 +417,7 @@ export class Happenings {
   }
 
   clear() {
-    for (const a of this.list) { a.scene.dispose?.(); this.root.remove(a.group); }
+    for (const a of this.list) { a.scene.dispose?.(); clearActors(a.group); this.root.remove(a.group); }
     this.list = [];
   }
 }
